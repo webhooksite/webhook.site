@@ -64,7 +64,7 @@ class RequestStore implements \App\Storage\RequestStore
         
         $requests = $requests->sortBy(
             function ($request) {
-                return Carbon::createFromFormat(
+                return $request->sorting ?? Carbon::createFromFormat(
                     'Y-m-d H:i:s',
                     $request->created_at
                 )->getTimestamp();

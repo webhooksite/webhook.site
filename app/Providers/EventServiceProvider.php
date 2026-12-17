@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Events\IpThrottled;
-use App\Listeners\BlockIp;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -14,9 +12,6 @@ class EventServiceProvider extends ServiceProvider
      * @var array
      */
     protected $listen = [
-        IpThrottled::class => [
-            BlockIp::class,
-        ],
     ];
 
     /**

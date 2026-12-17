@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Events\IpThrottled;
 use Closure;
 use Illuminate\Routing\Middleware\ThrottleRequests as LaravelThrottleRequests;
 
@@ -20,7 +19,6 @@ class ThrottleRequests extends LaravelThrottleRequests
         $key = $this->resolveRequestSignature($request);
 
         if ($this->limiter->tooManyAttempts($key, $maxAttempts, $decayMinutes)) {
-            broadcast(new IpThrottled($request->ip()));
             return $this->buildResponse($key, $maxAttempts);
         }
 

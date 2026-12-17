@@ -39,6 +39,7 @@ class Request extends Entity
             'query' => empty($httpRequest->query->all()) ? null : $httpRequest->query->all(),
             'headers' => $httpRequest->headers->all(),
             'url' => $httpRequest->fullUrl(),
+            'sorting' => Carbon::now()->getPreciseTimestamp(),
             'created_at' => Carbon::now()->toDateTimeString(),
             'updated_at' => Carbon::now()->toDateTimeString(),
         ]);
