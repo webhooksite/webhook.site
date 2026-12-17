@@ -6,7 +6,7 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "^8.4",
+        "php": "^8.6",
         "laravel/framework": "^13.0",
         "predis/predis": "^3.0",
         "pusher/pusher-php-server": "^7.2",
