@@ -1,5 +1,7 @@
 <?php
 
+namespace Tests;
+
 use Illuminate\Http\Response;
 
 class TokenControllerTest extends TestCase
@@ -22,7 +24,7 @@ class TokenControllerTest extends TestCase
     public function testCreateToken()
     {
         $tokenData = [
-            'default_content' => $this->faker()->text,
+            'default_content' => fake()->text(),
             'default_content_type' => 'application/json',
             'default_status' => 201,
             'timeout' => 0,
@@ -40,7 +42,7 @@ class TokenControllerTest extends TestCase
             ->assertJson($tokenData);
 
         $tokenData = [
-            'default_content' => $this->faker()->text,
+            'default_content' => fake()->text(),
             'default_content_type' => 'text/plain',
             'default_status' => 200,
             'timeout' => 1,

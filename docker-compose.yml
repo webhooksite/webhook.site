@@ -6,19 +6,16 @@ services:
     build:
       dockerfile: Dockerfile
       context: ./
-    command: php artisan queue:work --daemon --tries=3 --timeout=10
     ports:
-      - "8084:80"
+      - "8084:8080"
     environment:
       - APP_ENV=dev
       - APP_DEBUG=true
       - APP_URL=http://localhost:8084
-      - APP_LOG=errorlog
-      - DB_CONNECTION=sqlite
+      - APP_LOG=stderr
       - REDIS_HOST=redis
       - BROADCAST_DRIVER=redis
       - CACHE_DRIVER=redis
-      - QUEUE_DRIVER=redis
       - ECHO_HOST_MODE=path
     depends_on:
       - redis

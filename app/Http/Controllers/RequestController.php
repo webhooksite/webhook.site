@@ -7,17 +7,12 @@ use App\Storage\Request;
 use App\Storage\RequestStore;
 use App\Storage\Token;
 use App\Storage\TokenStore;
-use Illuminate\Cache\Repository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Http\Response;
 
 class RequestController extends Controller
 {
-    /**
-     * @var Repository
-     */
-    private $cache;
     /**
      * @var TokenStore
      */
@@ -29,13 +24,11 @@ class RequestController extends Controller
 
     /**
      * RequestController constructor.
-     * @param Repository $cache
      * @param TokenStore $tokens
      * @param RequestStore $requests
      */
-    public function __construct(Repository $cache, TokenStore $tokens, RequestStore $requests)
+    public function __construct(TokenStore $tokens, RequestStore $requests)
     {
-        $this->cache = $cache;
         $this->tokens = $tokens;
         $this->requests = $requests;
     }

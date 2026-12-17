@@ -1,55 +1,67 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| Create The Application
-|--------------------------------------------------------------------------
-|
-| The first thing we will do is create a new Laravel application instance
-| which serves as the "glue" for all the components of Laravel, and is
-| the IoC container for the system binding all of the various parts.
-|
-*/
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Sentry\Laravel\Integration;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-$app = new Illuminate\Foundation\Application(
-    realpath(__DIR__.'/../')
-);
+return Application::configure(basePath: dirname(__DIR__))
+    // Loaded without the "web" group: captured webhooks must not start sessions or require CSRF tokens.
+    ->withRouting(using: function () {
+        require __DIR__.'/../routes/web.php';
+    })
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Captured request data must be stored exactly as received.
+        $middleware->remove([
+            TrimStrings::class,
+            ConvertEmptyStringsToNull::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        Integration::handles($exceptions);
 
-/*
-|--------------------------------------------------------------------------
-| Bind Important Interfaces
-|--------------------------------------------------------------------------
-|
-| Next, we need to bind some important interfaces into the container so
-| we will be able to resolve them when needed. The kernels serve the
-| incoming requests to this application from both the web and CLI.
-|
-*/
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if ($e instanceof ValidationException) {
+                return null;
+            }
 
-$app->singleton(
-    Illuminate\Contracts\Http\Kernel::class,
-    App\Http\Kernel::class
-);
+            if (! ($request->ajax() || $request->wantsJson() || $request->isJson())) {
+                return null;
+            }
 
-$app->singleton(
-    Illuminate\Contracts\Console\Kernel::class,
-    App\Console\Kernel::class
-);
+            $isHttp = $e instanceof HttpExceptionInterface;
+            $sentryId = app()->bound('sentry') ? app('sentry')->getLastEventId() : null;
 
-$app->singleton(
-    Illuminate\Contracts\Debug\ExceptionHandler::class,
-    App\Exceptions\Handler::class
-);
+            $json = [
+                'success' => false,
+                'error' => [
+                    'message' => $isHttp ? $e->getMessage() : 'An internal error occurred',
+                    'id' => $sentryId ? (string) $sentryId : null,
+                ],
+            ];
 
-/*
-|--------------------------------------------------------------------------
-| Return The Application
-|--------------------------------------------------------------------------
-|
-| This script returns the application instance. The instance is given to
-| the calling script so we can separate the building of the instances
-| from the actual running of the application and sending responses.
-|
-*/
+            if ($e->getCode()) {
+                $json['error']['code'] = $e->getCode();
+            }
 
-return $app;
+            if (config('app.debug')) {
+                $json['error']['exception'] = sprintf('[%s] %s', get_class($e), $e->getMessage());
+                $json['error']['trace'] = $e->getTrace();
+                $json['error']['file'] = $e->getFile();
+                $json['error']['line'] = $e->getLine();
+            }
+
+            return new JsonResponse(
+                $json,
+                $isHttp ? $e->getStatusCode() : Response::HTTP_INTERNAL_SERVER_ERROR,
+                $isHttp ? $e->getHeaders() : [],
+            );
+        });
+    })->create();

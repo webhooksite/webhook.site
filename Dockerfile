@@ -14,38 +14,39 @@ COPY gulpfile.js /app
 RUN npm run gulp
 
 ##############################################
-# Stage 2: Composer, nginx and fpm
+# Stage 2: nginx + PHP-FPM
 ##############################################
 
-FROM bkuhl/fpm-nginx:7.4
-WORKDIR /var/www/html
+FROM serversideup/php:8.6-fpm-nginx-trixie
 
-# Contains laravel echo server proxy configuration
-COPY /nginx.conf /etc/nginx/conf.d
-
-USER www-data
-
-ADD --chown=www-data:www-data /composer.json /var/www/html
-ADD --chown=www-data:www-data /composer.lock /var/www/html
-
-RUN composer install --no-interaction --no-autoloader --no-dev --prefer-dist --no-scripts \
-    && rm -rf /home/www-data/.composer/cache
-
-ADD --chown=www-data:www-data /storage /var/www/html/storage
-ADD --chown=www-data:www-data /bootstrap /var/www/html/bootstrap
-ADD --chown=www-data:www-data /public /var/www/html/public
-ADD --chown=www-data:www-data /artisan /var/www/html
-ADD --chown=www-data:www-data /database /var/www/html/database
-ADD --chown=www-data:www-data /config /var/www/html/config
-ADD --chown=www-data:www-data /app /var/www/html/app
-
-RUN composer dump-autoload --optimize --no-dev \
-    && touch /var/www/html/database/database.sqlite \
-    && php artisan optimize \
-    && php artisan migrate
-
-ADD --chown=www-data:www-data /resources /var/www/html/resources
-COPY --chown=www-data:www-data --from=npm /app/public/css /var/www/html/public/css
-COPY --chown=www-data:www-data --from=npm /app/public/js /var/www/html/public/js
+ENV PHP_OPCACHE_ENABLE=1 \
+    NGINX_CLIENT_MAX_BODY_SIZE=1m \
+    NGINX_ACCESS_LOG=/dev/null \
+    TRUSTED_PROXY=off
 
 USER root
+# The image's default snippets add caching/security headers and gzip to every response and deny
+# paths like /<token>/.env, which would alter the responses and captures of webhook requests
+RUN rm /etc/nginx/server-opts.d/performance.conf /etc/nginx/server-opts.d/security.conf
+COPY nginx.conf /etc/nginx/server-opts.d/webhook.conf
+USER www-data
+
+COPY --chown=www-data:www-data composer.json composer.lock /var/www/html/
+RUN composer install --no-interaction --no-autoloader --no-dev --prefer-dist --no-scripts --no-cache
+
+COPY --chown=www-data:www-data artisan /var/www/html/
+COPY --chown=www-data:www-data storage /var/www/html/storage
+COPY --chown=www-data:www-data bootstrap /var/www/html/bootstrap
+COPY --chown=www-data:www-data public /var/www/html/public
+COPY --chown=www-data:www-data config /var/www/html/config
+COPY --chown=www-data:www-data routes /var/www/html/routes
+COPY --chown=www-data:www-data resources/views /var/www/html/resources/views
+COPY --chown=www-data:www-data app /var/www/html/app
+
+# Config is not cached here since it's read from runtime environment variables
+RUN composer dump-autoload --optimize --no-dev \
+    && php artisan route:cache \
+    && php artisan view:cache
+
+COPY --chown=www-data:www-data --from=npm /app/public/css /var/www/html/public/css
+COPY --chown=www-data:www-data --from=npm /app/public/js /var/www/html/public/js
