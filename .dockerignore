@@ -1,5 +1,5 @@
 vendor/
 node_modules/
 bootstrap/cache/*
-public/css/
-public/js/
+public/build/
+public/hot

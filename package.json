@@ -1,33 +1,29 @@
 {
   "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
   "devDependencies": {
-    "gulp": "^3.8.8",
-    "gulp-notify": "^3.2.0",
-    "laravel-elixir-browserify-official": "^0.1.3",
-    "laravel-elixir-webpack": "^1.0.1"
+    "laravel-vite-plugin": "^3.2.1",
+    "sass": "^1.109.0",
+    "vite": "^8.4.4"
   },
   "dependencies": {
-    "angular": "^1.4.5",
-    "angular-highlightjs": "^0.7.1",
-    "angular-ui-router": "^0.4.2",
+    "angular": "1.8.3",
+    "angular-ui-router": "0.4.3",
     "bootstrap-notify": "^3.1.3",
-    "bootstrap-sass": "^3.3.7",
-    "clipboard": "^2.0.4",
-    "copy-to-clipboard": "^3.2.0",
-    "highlight.js": "^9.15.10",
-    "jquery": "^3.4.1",
-    "json-bigint": "^0.3.0",
-    "laravel-echo": "^1.6.1",
-    "laravel-elixir": "^6.0.0-18",
-    "moment": "^2.24.0",
-    "pretty-data": "^0.40.0",
-    "pusher-js": "^4.2.2",
-    "socket.io-client": "^2.3.0"
-  },
-  "scripts": {
-    "echo": "laravel-echo-server start",
-    "gulp": "./node_modules/.bin/gulp --production",
-    "gulp-dev": "./node_modules/.bin/gulp",
-    "gulp-watch": "./node_modules/.bin/gulp watch"
+    "bootstrap-sass": "^3.4.3",
+    "clipboard": "^2.0.11",
+    "copy-to-clipboard": "^3.3.3",
+    "highlight.js": "^11.13.0",
+    "jquery": "^3.7.1",
+    "json-bigint": "^1.0.0",
+    "laravel-echo": "^2.6.3",
+    "moment": "^2.31.0",
+    "pusher-js": "^8.6.0",
+    "socket.io-client": "^4.8.4",
+    "xml-formatter": "^3.6.0"
   }
 }

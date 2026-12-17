@@ -10,55 +10,40 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 class RequestCreated implements ShouldBroadcastNow
 {
-    /**
-     * @var Request
-     */
-    public $request;
-    
-    /**
-     * @var int
-     */
-    public $total = 0;
+    // Pusher rejects events over 10 KB, measured once the event is encoded into its HTTP API
+    // request, so larger requests are sent as a reference the client fetches.
+    private const MAX_ENCODED_BYTES = 8000;
 
-    /**
-     * @var bool
-     */
-    public $truncated = false;
+    public array $request;
 
-    /**
-     * NewRequest constructor.
-     * @param Token $token
-     * @param Request $request
-     */
+    public int $total;
+
+    public bool $truncated = false;
+
     public function __construct(Token $token, Request $request)
     {
-        $this->request = $request;
+        $this->request = $request->toArray();
 
-        if (mb_strlen($this->request->toJson()) > 1000 * 1000) {
-            unset(
-                $this->request->content,
-                $this->request->headers,
-                $this->request->user_agent
-            );
+        $json = json_encode($this->request);
+
+        if ($json === false || strlen(json_encode($json)) > self::MAX_ENCODED_BYTES) {
+            $this->request = [
+                'uuid' => $request->uuid,
+                'token_id' => $request->token_id,
+            ];
             $this->truncated = true;
         }
 
         $this->total = app(TokenStore::class)->countRequests($token);
     }
 
-    /**
-     * @return string
-     */
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'request.created';
     }
 
-    /**
-     * @return Channel
-     */
-    public function broadcastOn()
+    public function broadcastOn(): Channel
     {
-        return new Channel((string)$this->request->token_id);
+        return new Channel($this->request['token_id']);
     }
 }

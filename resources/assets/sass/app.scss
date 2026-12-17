@@ -1,5 +1,9 @@
-@import "node_modules/bootstrap-sass/assets/stylesheets/bootstrap";
-@import "node_modules/highlight.js/styles/github";
+@use "sass:color";
+
+$icon-font-path: "../../../node_modules/bootstrap-sass/assets/fonts/bootstrap/";
+
+@import "bootstrap-sass/assets/stylesheets/bootstrap";
+@import "highlight.js/styles/github";
 
 /*
  * Variables
@@ -131,7 +135,7 @@ abbr[title] {
 
 .nav-sidebar .unread {
   font-weight: bold;
-  background-color: darken($sideBarBackground, 5%);
+  background-color: color.adjust($sideBarBackground, $lightness: -5%);
 }
 
 .select:hover + .delete, .delete:hover {
@@ -162,7 +166,7 @@ abbr[title] {
 div#tutorial {
   background-color: $sideBarBackground;
   padding: 10px 10px 5px;
-  border: 1px solid darken($sideBarBackground, 10);
+  border: 1px solid color.adjust($sideBarBackground, $lightness: -10%);
   border-radius: $panel-border-radius;
   margin-bottom: 20px;
 
@@ -171,11 +175,11 @@ div#tutorial {
   }
 
   hr {
-    border-top-color: darken($sideBarBackground, 10);
+    border-top-color: color.adjust($sideBarBackground, $lightness: -10%);
   }
 
   code {
-    background: darken($sideBarBackground, 7);
+    background: color.adjust($sideBarBackground, $lightness: -7%);
     font-size: 120%;
   }
 }

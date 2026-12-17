@@ -1,16 +1,21 @@
-window.$ = window.jQuery = require('jquery');
-require('bootstrap-sass');
-require('bootstrap-notify');
-require('angular');
-require('angular-ui-router');
-window.Clipboard = require('clipboard');
-window.JSONbig = require('json-bigint');
-window.copyToClipboard = require('copy-to-clipboard');
+import './globals.js';
+import 'bootstrap-sass';
+import 'bootstrap-notify';
+import 'angular';
+import 'angular-ui-router';
+import Clipboard from 'clipboard';
+import JSONbig from 'json-bigint';
+import copyToClipboard from 'copy-to-clipboard';
+import hljs from 'highlight.js/lib/core';
+import javascript from 'highlight.js/lib/languages/javascript';
+import json from 'highlight.js/lib/languages/json';
+import xml from 'highlight.js/lib/languages/xml';
 
-window.hljs = require('highlight.js/lib/highlight');
-var javascript = require('highlight.js/lib/languages/javascript');
-var xml = require('highlight.js/lib/languages/javascript');
 hljs.registerLanguage('javascript', javascript);
+hljs.registerLanguage('json', json);
 hljs.registerLanguage('xml', xml);
 
-require('angular-highlightjs');
+window.Clipboard = Clipboard;
+window.JSONbig = JSONbig;
+window.copyToClipboard = copyToClipboard;
+window.hljs = hljs;

@@ -1,17 +1,16 @@
 ##############################################
-# Stage 1: Install node dependencies and run gulp
+# Stage 1: Build frontend assets
 ##############################################
 
-FROM node:11 AS npm
+FROM node:26-alpine AS npm
 WORKDIR /app
 
-COPY package.json /app
-COPY package-lock.json /app
-RUN npm install
+COPY package.json package-lock.json /app/
+RUN npm ci
 
-COPY resources /app/resources
-COPY gulpfile.js /app
-RUN npm run gulp
+COPY vite.config.js /app/
+COPY resources/assets /app/resources/assets
+RUN npm run build
 
 ##############################################
 # Stage 2: nginx + PHP-FPM
@@ -48,5 +47,4 @@ RUN composer dump-autoload --optimize --no-dev \
     && php artisan route:cache \
     && php artisan view:cache
 
-COPY --chown=www-data:www-data --from=npm /app/public/css /var/www/html/public/css
-COPY --chown=www-data:www-data --from=npm /app/public/js /var/www/html/public/js
+COPY --chown=www-data:www-data --from=npm /app/public/build /var/www/html/public/build

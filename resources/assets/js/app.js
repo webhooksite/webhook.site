@@ -1,5 +1,5 @@
-let prettyData = require('pretty-data').pd;
-let moment = require('moment');
+import moment from 'moment';
+import xmlFormat from 'xml-formatter';
 
 angular
     .module("app", [
@@ -192,6 +192,10 @@ angular
          */
 
         $scope.pushSubscribe = (function (token) {
+            if (!window.Echo) {
+                return;
+            }
+
             Echo.leave(token); // Make sure we're not subscribed twice.
 
             Echo.channel(token)
@@ -303,7 +307,6 @@ angular
             }
 
             $scope.hasRequests = true;
-            $scope.$apply();
             $.notify('Request received');
         });
 
@@ -635,7 +638,7 @@ angular
                 content = $scope.formatContentJson(content)
             }
             if (hloutput.language === "xml") {
-                content = prettyData.xml(content);
+                content = xmlFormat(content, { throwOnFailure: false });
             }
 
             return content;
