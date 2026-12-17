@@ -2,7 +2,8 @@
 # Stage 1: Build frontend assets
 ##############################################
 
-FROM node:26-alpine AS npm
+# Built assets are platform-independent, so this stage always runs natively
+FROM --platform=$BUILDPLATFORM node:26-alpine AS npm
 WORKDIR /app
 
 COPY package.json package-lock.json /app/

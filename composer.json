@@ -40,7 +40,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {
-            "php": "8.4.0"
+            "php": "8.6.0"
         },
         "allow-plugins": {
             "php-http/discovery": true
