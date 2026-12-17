@@ -1,14 +1,22 @@
-import Echo from 'laravel-echo'
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
+import { io } from 'socket.io-client';
 
-let echoConfig = {
-    broadcaster: AppConfig.Broadcaster,
-    key: AppConfig.PusherToken === '' ? null : AppConfig.PusherToken,
-};
+window.Pusher = Pusher;
 
-if (AppConfig.EchoHostMode === 'port') {
-    echoConfig.host = window.location.hostname + ':6001';
-} else if (AppConfig.EchoHostMode === 'path') {
-    echoConfig.host = { host: '/socket.io' };
+if (AppConfig.Broadcaster === 'socket.io') {
+    window.Echo = new Echo({
+        broadcaster: 'socket.io',
+        client: io,
+        host: AppConfig.EchoHostMode === 'port'
+            ? window.location.hostname + ':6001'
+            : window.location.origin,
+    });
+} else if (AppConfig.Broadcaster === 'pusher') {
+    window.Echo = new Echo({
+        broadcaster: 'pusher',
+        key: AppConfig.PusherKey,
+        cluster: AppConfig.PusherCluster,
+        forceTLS: true,
+    });
 }
-
-window.Echo = new Echo(echoConfig);

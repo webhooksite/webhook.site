@@ -51,7 +51,8 @@ class RequestController extends Controller
 
         $this->requests->store($token, $request);
 
-        broadcast(new RequestCreated($token, $request));
+        // A broadcasting outage shouldn't fail the capture itself
+        rescue(fn () => event(new RequestCreated($token, $request)));
 
         $responseStatus = preg_match('/[1-5][0-9][0-9]/', $httpRequest->segment(2))
             ? $httpRequest->segment(2)

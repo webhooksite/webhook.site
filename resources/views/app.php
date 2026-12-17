@@ -4,18 +4,20 @@
     <title>Webhook Tester</title>
     
     <script>
-        AppConfig = {
-            Broadcaster: "<?=config('broadcasting.default') == 'redis' ? 'socket.io' : 'pusher' ?>",
-            EchoHostMode: "<?=config('broadcasting.echo_host_mode')?>",
-            PusherToken: "<?=config('broadcasting.connections.pusher.key')?>",
-            MaxRequests: <?=config('app.max_requests')?>,
-        };
+        AppConfig = <?= json_encode([
+            'Broadcaster' => match (config('broadcasting.default')) {
+                'redis' => 'socket.io',
+                'pusher' => 'pusher',
+                default => null,
+            },
+            'EchoHostMode' => config('broadcasting.echo_host_mode'),
+            'PusherKey' => config('broadcasting.connections.pusher.key'),
+            'PusherCluster' => config('broadcasting.connections.pusher.options.cluster'),
+            'MaxRequests' => (int) config('app.max_requests'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
 
-    <link href="css/app.css" rel="stylesheet">
-    <script src="js/socket.io.js"></script>
-    <script src="js/libs.js"></script>
-    <script src="js/bundle.js"></script>
+    <?= app(\Illuminate\Foundation\Vite::class)(['resources/assets/sass/app.scss', 'resources/assets/js/main.js']) ?>
     <script async defer src="https://buttons.github.io/buttons.js"></script>
 
     <meta name="description"

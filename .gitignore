@@ -5,6 +5,8 @@ Homestead.yaml
 Homestead.json
 .env
 .idea/workspace.xml
+/public/build
+/public/hot
 laravel-echo-server.json
 laravel-echo-server.lock
 .idea

@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         require __DIR__.'/../routes/web.php';
     })
     ->withMiddleware(function (Middleware $middleware): void {
+        // TLS is often terminated by a proxy (ingress, OrbStack). Only the scheme is trusted, so senders can't spoof captured IPs.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
+
         // Captured request data must be stored exactly as received.
         $middleware->remove([
             TrimStrings::class,

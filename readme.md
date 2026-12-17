@@ -24,6 +24,14 @@ There are two versions of Webhook.site:
 
 * The cloud version at [https://webhook.site](https://webhook.site) which has more features, some of them requiring a paid subscription.
 
+## Quickstart
+
+Requirements: [Docker](https://docs.docker.com/desktop/).
+
+In a terminal or command prompt, run: `docker-compose up --build`
+
+You can now access the app at http://localhost:8084. 
+
 ## Acknowledgements
 
 * The app was built with [Laravel](https://laravel.com) for the API and Angular.js for the frontend SPA.

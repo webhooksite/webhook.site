@@ -184,4 +184,35 @@ class RequestControllerTest extends TestCase
         $response->assertStatus(Response::HTTP_OK);
         $response->assertHeader('content-type', 'application/json');
     }
+
+    public function testCaptureSucceedsWhenBroadcastingFails()
+    {
+        config([
+            'broadcasting.default' => 'pusher',
+            'broadcasting.connections.pusher.key' => 'key',
+            'broadcasting.connections.pusher.secret' => 'secret',
+            'broadcasting.connections.pusher.app_id' => 'app',
+            'broadcasting.connections.pusher.options' => ['host' => '127.0.0.1', 'port' => 1, 'scheme' => 'http'],
+        ]);
+
+        $tokenId = $this->json('POST', 'token')->json()['uuid'];
+
+        $this->call('POST', $tokenId)->assertStatus(Response::HTTP_OK);
+        $this->json('GET', "token/$tokenId/requests")->assertJson(['total' => 1]);
+    }
+
+    public function testForwardedSchemeIsTrustedButForwardedIpIsNot()
+    {
+        $tokenId = $this->json('POST', 'token')->json()['uuid'];
+
+        $this->call('GET', $tokenId, server: [
+            'REMOTE_ADDR' => '10.0.0.1',
+            'HTTP_X_FORWARDED_PROTO' => 'https',
+            'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
+        ]);
+
+        $request = $this->json('GET', "token/$tokenId/requests")->json()['data'][0];
+        $this->assertStringStartsWith('https://', $request['url']);
+        $this->assertSame('10.0.0.1', $request['ip']);
+    }
 }
