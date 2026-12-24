@@ -563,7 +563,9 @@ angular
             $http({
                 'method': (!method ? request.method : method),
                 'url': redirectUrl,
-                'data': request.content,
+                'data': request.content_transfer_encoding === 'base64'
+                    ? new Blob([Uint8Array.from(atob(request.content), ch => ch.charCodeAt(0))])
+                    : request.content,
                 'headers': headersDict
             }).then(
                 function ok(response) {

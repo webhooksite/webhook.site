@@ -35,7 +35,7 @@ class Request extends Entity
             'hostname' => $httpRequest->getHost(),
             'method' => $httpRequest->getMethod(),
             'user_agent' => $httpRequest->header('User-Agent'),
-            'content' => file_get_contents('php://input'),
+            'content' => $httpRequest->getContent(),
             'query' => empty($httpRequest->query->all()) ? null : $httpRequest->query->all(),
             'headers' => $httpRequest->headers->all(),
             'url' => $httpRequest->fullUrl(),
@@ -44,8 +44,19 @@ class Request extends Entity
             'updated_at' => Carbon::now()->toDateTimeString(),
         ]);
 
+        // The stored record, API responses and broadcasts must all be valid JSON.
+        $isText = mb_check_encoding($request->content, 'UTF-8');
+        if (!$isText) {
+            $request->content = base64_encode($request->content);
+            $request->content_transfer_encoding = 'base64';
+        }
+
         if (!$httpRequest->isJson()) {
-            $request->request = empty($httpRequest->request->all()) ? null : $httpRequest->request->all();
+            // PHP may also parse compressed bytes as form keys when the sender
+            // defaults to application/x-www-form-urlencoded.
+            $request->request = $isText && $httpRequest->request->count()
+                ? $httpRequest->request->all()
+                : null;
         }
 
         return $request;
