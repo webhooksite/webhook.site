@@ -236,7 +236,8 @@
                                                 <a class="btn btn-link btn-xxs" target="_blank"
                                                    href="{{ protocol }}//{{ domain }}/token/{{ token.uuid }}/request/{{ currentRequest.uuid }}/raw">
                                                     Raw content</a>
-                                                <div class="btn-group btn-group-xxs form-inline dropdown">
+                                                <div class="btn-group btn-group-xxs form-inline dropdown"
+                                                     ng-if="currentRequest.content_transfer_encoding !== 'base64'">
                                                     <button type="button" class="btn btn-link"
                                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
                                                             ng-click="getBaseVariables(currentRequest)">
@@ -346,6 +347,9 @@
                                 <p id="noContent" ng-show="hasRequests && currentRequest.content == ''">
                                     (no body content)</p>
 
+                                <p ng-if="currentRequest.content_transfer_encoding === 'base64'">
+                                    Binary body shown as Base64. Use Raw content for the original bytes.
+                                </p>
                                 <div id="req-content"
                                      ng-show="hasRequests && currentRequest.content != ''"
                                      hljs 

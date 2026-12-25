@@ -134,6 +134,15 @@ class RequestController extends Controller
         $token = $this->tokens->find($tokenId);
         $request = $this->requests->find($token, $requestId);
 
+        if (($request->attributes()['content_transfer_encoding'] ?? null) === 'base64') {
+            $bytes = base64_decode($request->content, true);
+            if ($bytes === false) {
+                throw new \UnexpectedValueException('Invalid base64 in stored request');
+            }
+
+            return new Response($bytes, Response::HTTP_OK, ['content-type' => 'application/octet-stream']);
+        }
+
         $contentType = $request->isJson() ? 'application/json' : 'text/plain';
 
         return new Response($request->content, Response::HTTP_OK, ['content-type' => $contentType]);

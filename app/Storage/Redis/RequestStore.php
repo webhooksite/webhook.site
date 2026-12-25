@@ -91,7 +91,7 @@ class RequestStore implements \App\Storage\RequestStore
             ->hmset(
                 Request::getIdentifier($token->uuid),
                 $request->uuid,
-                json_encode($request->attributes())
+                json_encode($request->attributes(), JSON_THROW_ON_ERROR)
             );
 
         $this->redis->expire(Request::getIdentifier($token->uuid), config('app.expiry'));
