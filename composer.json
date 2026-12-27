@@ -13,6 +13,7 @@
         "sentry/sentry-laravel": "^4.0"
     },
     "require-dev": {
+        "baer-software/larabeacon": "^3.6",
         "fakerphp/faker": "^1.23",
         "phpunit/phpunit": "^12.5"
     },
